@@ -6,13 +6,13 @@
 
 const TAMANHOS = { P: 120, M: 500, G: 1100 };
 
-// Receita-base informada: 2 latas de leite condensado, 8 ovos,
-// 600 ml de leite e 200 g de açúcar.
+// Receita-base informada: 1 lata de leite condensado, 1 lata de leite
+// integral (mesma medida da lata de leite condensado, ~395 ml) e 3 ovos.
+// Rendimento total: 700 ml.
 const RECEITA_BASE = {
-  leitecond: 2,   // latas
-  ovo: 8,         // unidades
-  leite: 600,     // ml
-  acucar: 200,    // g
+  leitecond: 1,   // latas
+  leite: 1,       // latas / medidas (mesma medida da lata de leite condensado)
+  ovo: 3,         // unidades
 };
 
 /* ---------------- Formatação ---------------- */
@@ -39,9 +39,9 @@ function fmtUnit(n) {
 
 /* ---------------- Cálculos base ---------------- */
 
-// Custo por unidade de cada ingrediente (ex: R$/lata, R$/ovo, R$/ml, R$/g)
+// Custo por unidade de cada ingrediente (ex: R$/lata, R$/medida, R$/ovo)
 function getCustoUnitarios() {
-  const ingredientes = ['leitecond', 'ovo', 'leite', 'acucar'];
+  const ingredientes = ['leitecond', 'leite', 'ovo'];
   const out = {};
   ingredientes.forEach(id => {
     const qc = parseFloat(document.getElementById('qc-' + id).value) || 0;
@@ -51,14 +51,13 @@ function getCustoUnitarios() {
   return out;
 }
 
-// Custo total da receita-base (2 latas + 8 ovos + 600ml leite + 200g açúcar)
+// Custo total da receita-base (1 lata leite condensado + 1 lata leite integral + 3 ovos)
 function getCustoReceitaBase() {
   const cu = getCustoUnitarios();
   let total = 0;
   total += cu.leitecond * RECEITA_BASE.leitecond;
-  total += cu.ovo * RECEITA_BASE.ovo;
   total += cu.leite * RECEITA_BASE.leite;
-  total += cu.acucar * RECEITA_BASE.acucar;
+  total += cu.ovo * RECEITA_BASE.ovo;
   return total;
 }
 
@@ -100,9 +99,8 @@ function getCustoUnitarioTamanho(tam) {
 function updateIngredientes() {
   const cu = getCustoUnitarios();
   document.getElementById('cu-leitecond').textContent = fmtR(cu.leitecond) + ' / lata';
+  document.getElementById('cu-leite').textContent = fmtR(cu.leite) + ' / medida';
   document.getElementById('cu-ovo').textContent = fmtR(cu.ovo) + ' / ovo';
-  document.getElementById('cu-leite').textContent = fmtUnit(cu.leite) + ' / ml';
-  document.getElementById('cu-acucar').textContent = fmtUnit(cu.acucar) + ' / g';
 
   document.getElementById('custo-total-ing').textContent = fmtR(getCustoReceitaBase());
   document.getElementById('custo-por-ml').textContent = fmtUnit(getCustoPorMl()) + ' / ml';
@@ -191,9 +189,8 @@ function updateProducao() {
   tabIng.innerHTML = `
     <tr><th>Ingrediente</th><th>Quantidade necessária</th></tr>
     <tr><td>Leite condensado</td><td>${fmtQtd(RECEITA_BASE.leitecond * fator)} lata(s)</td></tr>
+    <tr><td>Leite integral</td><td>${fmtQtd(RECEITA_BASE.leite * fator)} lata(s)/medida(s)</td></tr>
     <tr><td>Ovos</td><td>${fmtQtd(RECEITA_BASE.ovo * fator)} ovo(s)</td></tr>
-    <tr><td>Leite</td><td>${fmtQtd(RECEITA_BASE.leite * fator)} ml</td></tr>
-    <tr><td>Açúcar</td><td>${fmtQtd(RECEITA_BASE.acucar * fator)} g</td></tr>
   `;
 
   // Tabela de embalagens necessárias

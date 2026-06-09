@@ -497,7 +497,7 @@
 
     <div class="card">
       <p class="card-titulo">Ingredientes da receita-base</p>
-      <p class="card-sub">Receita-base: 2 latas de leite condensado · 8 ovos · 600 ml de leite · 200 g de açúcar</p>
+      <p class="card-sub">Receita-base: 1 lata de leite condensado · 1 lata de leite integral (mesma medida) · 3 ovos · rende 700 ml</p>
 
       <div class="grid-row header grid-ing">
         <span>Ingrediente</span>
@@ -515,31 +515,24 @@
         <span class="saida" id="cu-leitecond">—</span>
       </div>
       <div class="grid-row grid-ing">
+        <span class="rotulo">Leite integral</span>
+        <span class="rotulo-sub">lata/medida (395 ml)</span>
+        <input type="number" id="qc-leite" value="1" min="0.001" step="0.001">
+        <input type="number" id="vp-leite" value="2.96" min="0" step="0.01">
+        <span class="saida" id="cu-leite">—</span>
+      </div>
+      <div class="grid-row grid-ing">
         <span class="rotulo">Ovo</span>
         <span class="rotulo-sub">caixa (30 un.)</span>
         <input type="number" id="qc-ovo" value="30" min="0.001" step="0.001">
         <input type="number" id="vp-ovo" value="23.00" min="0" step="0.01">
         <span class="saida" id="cu-ovo">—</span>
       </div>
-      <div class="grid-row grid-ing">
-        <span class="rotulo">Leite</span>
-        <span class="rotulo-sub">embalagem em ml</span>
-        <input type="number" id="qc-leite" value="1000" min="0.001" step="1">
-        <input type="number" id="vp-leite" value="7.50" min="0" step="0.01">
-        <span class="saida" id="cu-leite">—</span>
-      </div>
-      <div class="grid-row grid-ing">
-        <span class="rotulo">Açúcar</span>
-        <span class="rotulo-sub">embalagem em g</span>
-        <input type="number" id="qc-acucar" value="1000" min="0.001" step="1">
-        <input type="number" id="vp-acucar" value="5.00" min="0" step="0.01">
-        <span class="saida" id="cu-acucar">—</span>
-      </div>
 
       <div class="nota">
-        <b>Importante:</b> informe a quantidade comprada de leite e açúcar na <b>mesma unidade da receita</b>
-        (mililitros para o leite, gramas para o açúcar). Por exemplo: se você compra um pacote de açúcar de
-        <b>5 kg</b>, informe <b>5000</b> no campo "Qtd. comprada".
+        <b>Leite integral:</b> a receita usa a <b>mesma medida da lata de leite condensado (395 ml)</b> para o leite integral.
+        Informe o preço pago por essa mesma medida — por exemplo, se você compra uma caixa de 1 litro por
+        <b>R$ 7,50</b>, o custo de 395 ml é aproximadamente <b>R$ 2,96</b> (já calculado por padrão).
       </div>
     </div>
 
@@ -548,11 +541,11 @@
       <p class="card-sub">Quanto, em ml, sua receita-base produz no total</p>
 
       <div style="display:flex; align-items:center; gap:16px;">
-        <input type="range" min="500" max="3000" step="50" value="1720" id="ml-total" style="flex:1;">
-        <span class="metrica-valor" id="ml-total-out" style="font-size:18px; min-width:90px; text-align:right;">1720 ml</span>
+        <input type="range" min="300" max="1500" step="10" value="700" id="ml-total" style="flex:1;">
+        <span class="metrica-valor" id="ml-total-out" style="font-size:18px; min-width:90px; text-align:right;">700 ml</span>
       </div>
       <div class="nota">
-        Padrão calculado: 2 latas (≈790 g) + 8 ovos (≈400 ml) + 600 ml de leite + ajuste do açúcar ≈ <b>1.720 ml</b>. Ajuste o controle se a sua receita render um volume diferente.
+        Rendimento informado: 1 lata de leite condensado + 1 lata de leite integral (mesma medida) + 3 ovos = <b>700 ml</b>. Ajuste o controle se a sua receita render um volume diferente.
       </div>
     </div>
 
