@@ -528,11 +528,58 @@
         <input type="number" id="vp-ovo" value="23.00" min="0" step="0.01">
         <span class="saida" id="cu-ovo">—</span>
       </div>
+      <div class="grid-row grid-ing">
+        <span class="rotulo">Açúcar (calda)</span>
+        <span class="rotulo-sub">embalagem em g</span>
+        <input type="number" id="qc-acucar" value="1000" min="0.001" step="1">
+        <input type="number" id="vp-acucar" value="5.00" min="0" step="0.01">
+        <span class="saida" id="cu-acucar">—</span>
+      </div>
 
       <div class="nota">
         <b>Leite integral:</b> a receita usa a <b>mesma medida da lata de leite condensado (395 ml)</b> para o leite integral.
         Informe o preço pago por essa mesma medida — por exemplo, se você compra uma caixa de 1 litro por
         <b>R$ 7,50</b>, o custo de 395 ml é aproximadamente <b>R$ 2,96</b> (já calculado por padrão).
+      </div>
+      <div class="nota">
+        <b>Açúcar (calda):</b> informe a quantidade comprada em <b>gramas</b> — por exemplo, um pacote de 1 kg = <b>1000</b>.
+        A água da calda não é cobrada por ter custo desprezível.
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="card-titulo">Calda de caramelo</p>
+      <p class="card-sub">Receita da calda: 2 xícaras de açúcar + 1 xícara de água. Quantidade de calda por tamanho de pudim:</p>
+
+      <div class="grid-row header grid-emb">
+        <span>Tamanho</span>
+        <span>Volume do pudim</span>
+        <span>Calda usada (g de açúcar)</span>
+        <span style="text-align:right;">Custo da calda</span>
+      </div>
+      <div class="grid-row grid-emb">
+        <span class="rotulo">P</span>
+        <span class="rotulo-sub">120 ml</span>
+        <input type="number" id="calda-p" value="40" min="0" step="1">
+        <span class="saida" id="ccalda-p">—</span>
+      </div>
+      <div class="grid-row grid-emb">
+        <span class="rotulo">M</span>
+        <span class="rotulo-sub">500 ml</span>
+        <input type="number" id="calda-m" value="80" min="0" step="1">
+        <span class="saida" id="ccalda-m">—</span>
+      </div>
+      <div class="grid-row grid-emb">
+        <span class="rotulo">G</span>
+        <span class="rotulo-sub">1.100 ml</span>
+        <input type="number" id="calda-g" value="120" min="0" step="1">
+        <span class="saida" id="ccalda-g">—</span>
+      </div>
+
+      <div class="nota">
+        A quantidade de calda <b>não é proporcional ao volume</b> do pudim — cada tamanho usa uma quantidade própria de açúcar
+        para formar a camada de caramelo. Os valores acima (40g / 80g / 120g) já vêm preenchidos com base na sua receita,
+        mas você pode ajustar livremente.
       </div>
     </div>
 

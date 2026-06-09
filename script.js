@@ -39,9 +39,9 @@ function fmtUnit(n) {
 
 /* ---------------- Cálculos base ---------------- */
 
-// Custo por unidade de cada ingrediente (ex: R$/lata, R$/medida, R$/ovo)
+// Custo por unidade de cada ingrediente (ex: R$/lata, R$/medida, R$/ovo, R$/g)
 function getCustoUnitarios() {
-  const ingredientes = ['leitecond', 'leite', 'ovo'];
+  const ingredientes = ['leitecond', 'leite', 'ovo', 'acucar'];
   const out = {};
   ingredientes.forEach(id => {
     const qc = parseFloat(document.getElementById('qc-' + id).value) || 0;
@@ -86,11 +86,28 @@ function getCustoPorMl() {
   return custoIng / mlTotal;
 }
 
-// Custo total (ingredientes + embalagem + sacola) de UM pudim do tamanho informado
+// Quantidade de açúcar (em g) usada na calda de cada tamanho de pudim
+function getCaldaGramas() {
+  return {
+    P: parseFloat(document.getElementById('calda-p').value) || 0,
+    M: parseFloat(document.getElementById('calda-m').value) || 0,
+    G: parseFloat(document.getElementById('calda-g').value) || 0,
+  };
+}
+
+// Custo da calda (apenas açúcar; água é desprezível) para um pudim do tamanho informado
+function getCustoCalda(tam) {
+  const cu = getCustoUnitarios();
+  const calda = getCaldaGramas();
+  return cu.acucar * calda[tam];
+}
+
+// Custo total (ingredientes da massa + calda + embalagem + sacola) de UM pudim do tamanho informado
 function getCustoUnitarioTamanho(tam) {
   const custoMl = getCustoPorMl();
   const emb = getEmbalagens()[tam];
-  return custoMl * TAMANHOS[tam] + emb.emb + emb.sac;
+  const custoCalda = getCustoCalda(tam);
+  return custoMl * TAMANHOS[tam] + custoCalda + emb.emb + emb.sac;
 }
 
 /* ============================================================
@@ -101,9 +118,22 @@ function updateIngredientes() {
   document.getElementById('cu-leitecond').textContent = fmtR(cu.leitecond) + ' / lata';
   document.getElementById('cu-leite').textContent = fmtR(cu.leite) + ' / medida';
   document.getElementById('cu-ovo').textContent = fmtR(cu.ovo) + ' / ovo';
+  document.getElementById('cu-acucar').textContent = fmtUnit(cu.acucar) + ' / g';
 
   document.getElementById('custo-total-ing').textContent = fmtR(getCustoReceitaBase());
   document.getElementById('custo-por-ml').textContent = fmtUnit(getCustoPorMl()) + ' / ml';
+}
+
+/* ============================================================
+   PAINEL 1B — CALDA DE CARAMELO
+   ============================================================ */
+function updateCalda() {
+  const cu = getCustoUnitarios();
+  const calda = getCaldaGramas();
+
+  document.getElementById('ccalda-p').textContent = fmtR(cu.acucar * calda.P) + ' (' + fmtQtd(calda.P) + ' g)';
+  document.getElementById('ccalda-m').textContent = fmtR(cu.acucar * calda.M) + ' (' + fmtQtd(calda.M) + ' g)';
+  document.getElementById('ccalda-g').textContent = fmtR(cu.acucar * calda.G) + ' (' + fmtQtd(calda.G) + ' g)';
 }
 
 /* ============================================================
@@ -124,7 +154,12 @@ function updatePrecos() {
   container.innerHTML = '';
 
   ['P', 'M', 'G'].forEach(tam => {
-    const custo = getCustoUnitarioTamanho(tam);
+    const custoMassa = getCustoPorMl() * TAMANHOS[tam];
+    const custoCalda = getCustoCalda(tam);
+    const emb = getEmbalagens()[tam];
+    const custoEmb = emb.emb + emb.sac;
+    const custo = custoMassa + custoCalda + custoEmb;
+
     const min = custo * 1.30;
     const rec = custo * 1.60;
     const prem = custo * 2.00;
@@ -147,6 +182,9 @@ function updatePrecos() {
         </div>
       </div>
       <div class="preco-card-body">
+        <div class="preco-linha" style="font-size:12px; color:var(--cafe-claro); padding-top:0;">
+          <span>Massa: ${fmtR(custoMassa)} &middot; Calda: ${fmtR(custoCalda)} &middot; Embalagem: ${fmtR(custoEmb)}</span>
+        </div>
         <div class="preco-linha custo">
           <span>Custo total</span>
           <span class="valor">${fmtR(custo)}</span>
@@ -185,12 +223,16 @@ function updateProducao() {
   const fator = mlTotalProduzir / mlTotalReceitaBase;
 
   // Tabela de ingredientes necessários
+  const calda = getCaldaGramas();
+  const acucarCaldaTotal = calda.P * qtdP + calda.M * qtdM + calda.G * qtdG;
+
   const tabIng = document.getElementById('tabela-ingredientes-prod');
   tabIng.innerHTML = `
     <tr><th>Ingrediente</th><th>Quantidade necessária</th></tr>
     <tr><td>Leite condensado</td><td>${fmtQtd(RECEITA_BASE.leitecond * fator)} lata(s)</td></tr>
     <tr><td>Leite integral</td><td>${fmtQtd(RECEITA_BASE.leite * fator)} lata(s)/medida(s)</td></tr>
     <tr><td>Ovos</td><td>${fmtQtd(RECEITA_BASE.ovo * fator)} ovo(s)</td></tr>
+    <tr><td>Açúcar (calda)</td><td>${fmtQtd(acucarCaldaTotal)} g</td></tr>
   `;
 
   // Tabela de embalagens necessárias
@@ -370,6 +412,7 @@ function updateAll() {
     document.getElementById('ml-total').value + ' ml';
 
   updateIngredientes();
+  updateCalda();
   updateEmbalagens();
   updatePrecos();
   updateProducao();
