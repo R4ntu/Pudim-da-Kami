@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pudim da Kami · Sistema de Precificação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --caramelo:#C97A2B;
+    --caramelo-claro:#E8A44A;
+    --caramelo-escuro:#B86A1F;
+    --creme:#F6E8D5;
+    --creme-claro:#FBF5EC;
+    --cafe:#5A3825;
+    --cafe-claro:#8A6347;
+    --branco:#FFFDF8;
+    --verde:#5C8A52;
+    --vermelho:#C0533A;
+    --sombra: 0 8px 24px rgba(90,56,37,0.08);
+    --raio: 14px;
+    --raio-sm: 8px;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    font-family:'Lato', sans-serif;
+    background:var(--creme);
+    color:var(--cafe);
+    min-height:100vh;
+    line-height:1.6;
+  }
+
+  /* ======================= HEADER ======================= */
+  .topo{
+    background:var(--cafe);
+    color:var(--creme);
+    padding:0;
+    position:sticky;
+    top:0;
+    z-index:100;
+    box-shadow:0 2px 12px rgba(0,0,0,0.08);
+  }
+  .topo-inner{
+    max-width:1180px;
+    margin:0 auto;
+    padding:14px 28px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:24px;
+    flex-wrap:wrap;
+  }
+  .marca{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .marca svg{ flex-shrink:0; }
+  .marca-texto{ display:flex; flex-direction:column; line-height:1.1; }
+  .marca-nome{
+    font-family:'Playfair Display', serif;
+    font-size:21px;
+    color:var(--creme);
+    letter-spacing:0.3px;
+  }
+  .marca-nome em{ font-style:italic; color:var(--caramelo-claro); }
+  .marca-tag{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:11px;
+    letter-spacing:3px;
+    color:rgba(246,232,213,0.5);
+    margin-top:2px;
+    text-transform:uppercase;
+  }
+
+  .nav-tabs{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+  .nav-tab{
+    background:transparent;
+    border:1px solid rgba(246,232,213,0.18);
+    color:rgba(246,232,213,0.65);
+    font-family:'Lato', sans-serif;
+    font-size:12.5px;
+    letter-spacing:0.5px;
+    padding:8px 14px;
+    border-radius:20px;
+    cursor:pointer;
+    transition:all 0.2s ease;
+    white-space:nowrap;
+  }
+  .nav-tab:hover{
+    border-color:var(--caramelo);
+    color:var(--creme);
+  }
+  .nav-tab.ativa{
+    background:var(--caramelo);
+    border-color:var(--caramelo);
+    color:#fff;
+    font-weight:400;
+  }
+
+  /* ======================= LAYOUT GERAL ======================= */
+  .container{
+    max-width:1180px;
+    margin:0 auto;
+    padding:36px 28px 80px;
+  }
+
+  .painel{ display:none; animation:fadeIn 0.35s ease; }
+  .painel.ativa{ display:block; }
+
+  @keyframes fadeIn{
+    from{ opacity:0; transform:translateY(6px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .painel-header{
+    margin-bottom:28px;
+  }
+  .painel-eyebrow{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:13px;
+    letter-spacing:4px;
+    text-transform:uppercase;
+    color:var(--caramelo);
+    margin-bottom:6px;
+  }
+  .painel-titulo{
+    font-family:'Playfair Display', serif;
+    font-size:32px;
+    font-weight:600;
+    color:var(--cafe);
+    margin-bottom:8px;
+  }
+  .painel-desc{
+    font-size:14.5px;
+    color:var(--cafe-claro);
+    max-width:640px;
+  }
+
+  /* ======================= CARDS ======================= */
+  .card{
+    background:var(--branco);
+    border:1px solid rgba(90,56,37,0.08);
+    border-radius:var(--raio);
+    box-shadow:var(--sombra);
+    padding:24px 28px;
+    margin-bottom:20px;
+  }
+  .card-titulo{
+    font-family:'Playfair Display', serif;
+    font-size:17px;
+    font-weight:600;
+    color:var(--cafe);
+    margin-bottom:4px;
+  }
+  .card-sub{
+    font-size:12.5px;
+    color:var(--cafe-claro);
+    margin-bottom:18px;
+  }
+
+  /* ======================= TABELAS / GRIDS DE INPUT ======================= */
+  .grid-row{
+    display:grid;
+    gap:10px;
+    align-items:center;
+    padding:9px 0;
+    border-bottom:1px solid rgba(90,56,37,0.06);
+  }
+  .grid-row:last-child{ border-bottom:none; }
+  .grid-row.header{
+    font-size:11px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--caramelo);
+    font-weight:700;
+    padding-bottom:12px;
+    border-bottom:1px solid rgba(201,122,43,0.2);
+  }
+
+  .grid-ing{ grid-template-columns: 1.4fr 1.1fr 0.9fr 0.9fr 1fr; }
+  .grid-emb{ grid-template-columns: 0.6fr 0.9fr 1fr 1fr; }
+  .grid-lucro{ grid-template-columns: 1fr 0.9fr 1.1fr 1fr; }
+  .grid-prod{ grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap:16px; }
+
+  @media (max-width:680px){
+    .grid-ing, .grid-emb, .grid-lucro{ grid-template-columns: 1fr 1fr; }
+    .grid-ing > *:nth-child(1), .grid-emb > *:nth-child(1), .grid-lucro > *:nth-child(1){
+      grid-column: 1 / -1;
+      font-weight:700;
+      color:var(--cafe);
+    }
+  }
+
+  .rotulo{ font-size:13.5px; color:var(--cafe); }
+  .rotulo-sub{ font-size:11.5px; color:var(--cafe-claro); }
+
+  input, select{
+    font-family:'Lato', sans-serif;
+    font-size:13.5px;
+    padding:8px 10px;
+    border:1px solid rgba(90,56,37,0.15);
+    border-radius:var(--raio-sm);
+    background:var(--creme-claro);
+    color:var(--cafe);
+    width:100%;
+    transition:border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input:focus, select:focus{
+    outline:none;
+    border-color:var(--caramelo);
+    box-shadow:0 0 0 3px rgba(201,122,43,0.12);
+    background:#fff;
+  }
+  input[type="range"]{
+    padding:0;
+    background:transparent;
+    accent-color:var(--caramelo);
+  }
+
+  .saida{
+    font-size:13.5px;
+    font-weight:700;
+    text-align:right;
+    color:var(--cafe);
+  }
+
+  /* ======================= MÉTRICAS ======================= */
+  .metricas{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(170px,1fr));
+    gap:14px;
+    margin-top:8px;
+  }
+  .metrica{
+    background:var(--creme-claro);
+    border:1px solid rgba(201,122,43,0.15);
+    border-radius:var(--raio-sm);
+    padding:16px 18px;
+  }
+  .metrica-label{
+    font-size:12px;
+    color:var(--cafe-claro);
+    margin-bottom:6px;
+    letter-spacing:0.3px;
+  }
+  .metrica-valor{
+    font-family:'Playfair Display', serif;
+    font-size:24px;
+    font-weight:600;
+    color:var(--cafe);
+  }
+  .metrica-valor.verde{ color:var(--verde); }
+  .metrica-valor.caramelo{ color:var(--caramelo); }
+
+  /* ======================= CARDS DE PREÇO ======================= */
+  .precos-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+    gap:18px;
+  }
+  .preco-card{
+    background:var(--branco);
+    border:1px solid rgba(90,56,37,0.08);
+    border-radius:var(--raio);
+    box-shadow:var(--sombra);
+    overflow:hidden;
+  }
+  .preco-card-header{
+    background:var(--cafe);
+    color:var(--creme);
+    padding:18px 22px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .preco-card-header .icone-pudim{ flex-shrink:0; }
+  .preco-card-header h3{
+    font-family:'Playfair Display', serif;
+    font-size:19px;
+    font-weight:600;
+  }
+  .preco-card-header .vol{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:12px;
+    color:var(--caramelo-claro);
+    letter-spacing:1px;
+  }
+  .preco-card-body{ padding:18px 22px; }
+  .preco-linha{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding:8px 0;
+    font-size:13.5px;
+  }
+  .preco-linha.custo{
+    color:var(--cafe-claro);
+    border-bottom:1px dashed rgba(201,122,43,0.3);
+    padding-bottom:12px;
+    margin-bottom:6px;
+  }
+  .preco-linha .valor{ font-weight:700; font-family:'Playfair Display', serif; font-size:15px; }
+  .preco-linha.recomendado .valor{ color:var(--caramelo); font-size:18px; }
+  .badge-recomendado{
+    display:inline-block;
+    background:var(--caramelo);
+    color:#fff;
+    font-size:9.5px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    padding:2px 8px;
+    border-radius:10px;
+    margin-left:8px;
+    vertical-align:middle;
+  }
+
+  /* ======================= RANKING ======================= */
+  .ranking-item{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:14px 18px;
+    background:var(--creme-claro);
+    border-radius:var(--raio-sm);
+    margin-bottom:10px;
+    border:1px solid rgba(201,122,43,0.1);
+  }
+  .ranking-pos{
+    width:30px; height:30px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Playfair Display', serif;
+    font-weight:700; font-size:14px;
+    flex-shrink:0;
+  }
+  .ranking-pos.p1{ background:var(--caramelo); color:#fff; }
+  .ranking-pos.p2{ background:#D4C0A0; color:var(--cafe); }
+  .ranking-pos.p3{ background:#E8D5BC; color:var(--cafe); }
+  .ranking-info{ flex:1; }
+  .ranking-nome{ font-family:'Playfair Display', serif; font-size:15px; font-weight:600; color:var(--cafe); }
+  .ranking-detalhe{ font-size:12px; color:var(--cafe-claro); margin-top:2px; }
+  .ranking-pct{
+    font-family:'Playfair Display', serif;
+    font-size:20px; font-weight:700; color:var(--caramelo);
+  }
+
+  /* ======================= BOTÕES ======================= */
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:var(--caramelo);
+    color:#fff;
+    border:none;
+    padding:11px 22px;
+    border-radius:24px;
+    font-family:'Lato', sans-serif;
+    font-size:13.5px;
+    font-weight:700;
+    letter-spacing:0.5px;
+    cursor:pointer;
+    transition:background 0.2s ease, transform 0.1s ease;
+  }
+  .btn:hover{ background:var(--caramelo-escuro); }
+  .btn:active{ transform:scale(0.98); }
+  .btn-outline{
+    background:transparent;
+    color:var(--caramelo);
+    border:1.5px solid var(--caramelo);
+  }
+  .btn-outline:hover{ background:var(--caramelo); color:#fff; }
+
+  /* ======================= NOTA / INFO ======================= */
+  .nota{
+    background:var(--creme-claro);
+    border-left:3px solid var(--caramelo);
+    border-radius:0 var(--raio-sm) var(--raio-sm) 0;
+    padding:12px 16px;
+    font-size:13px;
+    color:var(--cafe-claro);
+    margin-top:12px;
+  }
+  .nota b{ color:var(--cafe); font-weight:700; }
+
+  /* ======================= DIVISOR ORNAMENTAL ======================= */
+  .divisor-orn{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin:28px 0;
+    color:var(--caramelo);
+    opacity:0.4;
+  }
+  .divisor-orn::before, .divisor-orn::after{
+    content:'';
+    flex:1;
+    height:1px;
+    background:var(--caramelo);
+  }
+
+  /* ======================= FOOTER ======================= */
+  .rodape{
+    text-align:center;
+    padding:32px 28px;
+    color:var(--cafe-claro);
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:13px;
+    letter-spacing:1.5px;
+  }
+  .rodape em{ color:var(--caramelo); font-style:italic; }
+
+  /* ======================= TABELA SIMPLES ======================= */
+  .tabela-simples{ width:100%; font-size:13.5px; border-collapse:collapse; }
+  .tabela-simples th{
+    text-align:left;
+    font-size:11px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--caramelo);
+    font-weight:700;
+    padding-bottom:10px;
+    border-bottom:1px solid rgba(201,122,43,0.2);
+  }
+  .tabela-simples td{
+    padding:9px 0;
+    border-bottom:1px solid rgba(90,56,37,0.06);
+  }
+  .tabela-simples td:last-child, .tabela-simples th:last-child{ text-align:right; }
+  .tabela-simples tr:last-child td{ border-bottom:none; }
+
+  /* ======================= RESPONSIVO ======================= */
+  @media (max-width:780px){
+    .painel-titulo{ font-size:26px; }
+    .nav-tabs{ width:100%; overflow-x:auto; padding-bottom:6px; }
+    .topo-inner{ flex-direction:column; align-items:flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======================= TOPO ======================= -->
+<header class="topo">
+  <div class="topo-inner">
+    <div class="marca">
+      <svg width="42" height="38" viewBox="0 0 110 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 70 Q6 77 6 80 Q6 87 55 91 Q104 87 104 80 Q104 77 102 70 Q98 58 55 56 Q12 58 8 70 Z" fill="#E8A44A"/>
+        <ellipse cx="55" cy="68" rx="47" ry="14" fill="#D4891F"/>
+        <ellipse cx="55" cy="68" rx="17" ry="12" fill="#5A3825"/>
+        <ellipse cx="55" cy="65" rx="46" ry="13" fill="#C97A2B"/>
+        <ellipse cx="55" cy="64" rx="45" ry="12" fill="#D4891F"/>
+        <ellipse cx="55" cy="63" rx="12" ry="8" fill="#5A3825" opacity="0.55"/>
+        <path d="M20 72 Q17 78 17 82 Q19 86 22 83 Q23 79 24 74" stroke="#C97A2B" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.5"/>
+        <path d="M90 73 Q93 79 93 82 Q91 86 88 83 Q87 79 86 74" stroke="#C97A2B" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.5"/>
+      </svg>
+      <div class="marca-texto">
+        <span class="marca-nome">Pudim <em>da</em> Kami</span>
+        <span class="marca-tag">Sistema de Precificação</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-tab ativa" data-painel="ingredientes">Ingredientes</button>
+      <button class="nav-tab" data-painel="embalagens">Embalagens</button>
+      <button class="nav-tab" data-painel="precos">Preços</button>
+      <button class="nav-tab" data-painel="producao">Produção</button>
+      <button class="nav-tab" data-painel="vendas">Vendas</button>
+      <button class="nav-tab" data-painel="dashboard">Dashboard</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ======================= CONTEÚDO ======================= -->
+<div class="container">
+
+  <!-- ============ PAINEL 1 — INGREDIENTES ============ -->
+  <section class="painel ativa" id="painel-ingredientes">
+    <div class="painel-header">
+      <p class="painel-eyebrow">Etapa 1</p>
+      <h1 class="painel-titulo">Cadastro de ingredientes</h1>
+      <p class="painel-desc">Informe quanto você paga em cada ingrediente. O sistema calcula automaticamente o custo por unidade (lata, ovo, ml ou grama) usando a sua receita-base.</p>
+    </div>
+
+    <div class="card">
+      <p class="card-titulo">Ingredientes da receita-base</p>
+      <p class="card-sub">Receita-base: 2 latas de leite condensado · 8 ovos · 600 ml de leite · 200 g de açúcar</p>
+
+      <div class="grid-row header grid-ing">
+        <span>Ingrediente</span>
+        <span>Compra</span>
+        <span>Qtd. comprada</span>
+        <span>Valor pago (R$)</span>
+        <span style="text-align:right;">Custo / unidade</span>
+      </div>
+
+      <div class="grid-row grid-ing">
+        <span class="rotulo">Leite condensado</span>
+        <span class="rotulo-sub">lata (395 g)</span>
+        <input type="number" id="qc-leitecond" value="1" min="0.001" step="0.001">
+        <input type="number" id="vp-leitecond" value="7.50" min="0" step="0.01">
+        <span class="saida" id="cu-leitecond">—</span>
+      </div>
+      <div class="grid-row grid-ing">
+        <span class="rotulo">Ovo</span>
+        <span class="rotulo-sub">caixa (30 un.)</span>
+        <input type="number" id="qc-ovo" value="30" min="0.001" step="0.001">
+        <input type="number" id="vp-ovo" value="23.00" min="0" step="0.01">
+        <span class="saida" id="cu-ovo">—</span>
+      </div>
+      <div class="grid-row grid-ing">
+        <span class="rotulo">Leite</span>
+        <span class="rotulo-sub">embalagem em ml</span>
+        <input type="number" id="qc-leite" value="1000" min="0.001" step="1">
+        <input type="number" id="vp-leite" value="7.50" min="0" step="0.01">
+        <span class="saida" id="cu-leite">—</span>
+      </div>
+      <div class="grid-row grid-ing">
+        <span class="rotulo">Açúcar</span>
+        <span class="rotulo-sub">embalagem em g</span>
+        <input type="number" id="qc-acucar" value="1000" min="0.001" step="1">
+        <input type="number" id="vp-acucar" value="5.00" min="0" step="0.01">
+        <span class="saida" id="cu-acucar">—</span>
+      </div>
+
+      <div class="nota">
+        <b>Importante:</b> informe a quantidade comprada de leite e açúcar na <b>mesma unidade da receita</b>
+        (mililitros para o leite, gramas para o açúcar). Por exemplo: se você compra um pacote de açúcar de
+        <b>5 kg</b>, informe <b>5000</b> no campo "Qtd. comprada".
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="card-titulo">Rendimento da receita-base</p>
+      <p class="card-sub">Quanto, em ml, sua receita-base produz no total</p>
+
+      <div style="display:flex; align-items:center; gap:16px;">
+        <input type="range" min="500" max="3000" step="50" value="1720" id="ml-total" style="flex:1;">
+        <span class="metrica-valor" id="ml-total-out" style="font-size:18px; min-width:90px; text-align:right;">1720 ml</span>
+      </div>
+      <div class="nota">
+        Padrão calculado: 2 latas (≈790 g) + 8 ovos (≈400 ml) + 600 ml de leite + ajuste do açúcar ≈ <b>1.720 ml</b>. Ajuste o controle se a sua receita render um volume diferente.
+      </div>
+    </div>
+
+    <div class="metricas">
+      <div class="metrica">
+        <div class="metrica-label">Custo total da receita-base</div>
+        <div class="metrica-valor" id="custo-total-ing">—</div>
+      </div>
+      <div class="metrica">
+        <div class="metrica-label">Custo por ml</div>
+        <div class="metrica-valor caramelo" id="custo-por-ml">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAINEL 2 — EMBALAGENS ============ -->
+  <section class="painel" id="painel-embalagens">
+    <div class="painel-header">
+      <p class="painel-eyebrow">Etapa 2</p>
+      <h1 class="painel-titulo">Embalagens e sacolas</h1>
+      <p class="painel-desc">Cadastre o valor de cada embalagem e sacola para os tamanhos P, M e G.</p>
+    </div>
+
+    <div class="card">
+      <p class="card-titulo">Custos de embalagem por tamanho</p>
+      <p class="card-sub">Valores em reais (R$) por unidade</p>
+
+      <div class="grid-row header grid-emb">
+        <span>Tamanho</span>
+        <span>Volume</span>
+        <span>Embalagem (R$)</span>
+        <span>Sacola (R$)</span>
+      </div>
+      <div class="grid-row grid-emb">
+        <span class="rotulo">P</span>
+        <span class="rotulo-sub">120 ml</span>
+        <input type="number" id="emb-p" value="0.80" min="0" step="0.01">
+        <input type="number" id="sac-p" value="0.30" min="0" step="0.01">
+      </div>
+      <div class="grid-row grid-emb">
+        <span class="rotulo">M</span>
+        <span class="rotulo-sub">500 ml</span>
+        <input type="number" id="emb-m" value="1.50" min="0" step="0.01">
+        <input type="number" id="sac-m" value="0.50" min="0" step="0.01">
+      </div>
+      <div class="grid-row grid-emb">
+        <span class="rotulo">G</span>
+        <span class="rotulo-sub">1.100 ml</span>
+        <input type="number" id="emb-g" value="2.50" min="0" step="0.01">
+        <input type="number" id="sac-g" value="0.80" min="0" step="0.01">
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="card-titulo">Custo de embalagem + sacola por pudim</p>
+      <table class="tabela-simples">
+        <tr><th>Tamanho</th><th>Custo total da embalagem</th></tr>
+        <tr><td>Pudim P (120 ml)</td><td id="cemb-p">—</td></tr>
+        <tr><td>Pudim M (500 ml)</td><td id="cemb-m">—</td></tr>
+        <tr><td>Pudim G (1.100 ml)</td><td id="cemb-g">—</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ PAINEL 3 — PREÇOS ============ -->
+  <section class="painel" id="painel-precos">
+    <div class="painel-header">
+      <p class="painel-eyebrow">Etapa 3</p>
+      <h1 class="painel-titulo">Preços sugeridos</h1>
+      <p class="painel-desc">Custo total (ingredientes + embalagem + sacola) e os 3 preços de venda recomendados para cada tamanho.</p>
+    </div>
+
+    <div class="precos-grid" id="precos-cards"></div>
+  </section>
+
+  <!-- ============ PAINEL 4 — PRODUÇÃO ============ -->
+  <section class="painel" id="painel-producao">
+    <div class="painel-header">
+      <p class="painel-eyebrow">Etapa 4</p>
+      <h1 class="painel-titulo">Simulador de produção</h1>
+      <p class="painel-desc">Diga quantos pudins de cada tamanho você quer produzir — o sistema converte automaticamente os ingredientes da receita-base.</p>
+    </div>
+
+    <div class="card">
+      <p class="card-titulo">Quanto você quer produzir?</p>
+      <div class="grid-prod">
+        <div>
+          <label class="rotulo">Pudins P (120 ml)</label>
+          <input type="number" id="qtd-p" value="20" min="0" step="1" style="margin-top:6px;">
+        </div>
+        <div>
+          <label class="rotulo">Pudins M (500 ml)</label>
+          <input type="number" id="qtd-m" value="0" min="0" step="1" style="margin-top:6px;">
+        </div>
+        <div>
+          <label class="rotulo">Pudins G (1.100 ml)</label>
+          <input type="number" id="qtd-g" value="0" min="0" step="1" style="margin-top:6px;">
+        </div>
+        <div>
+          <label class="rotulo">Cenário de venda</label>
+          <select id="cenario-venda" style="margin-top:6px;">
+            <option value="min">Preço mínimo (30%)</option>
+            <option value="rec" selected>Preço recomendado (60%)</option>
+            <option value="prem">Preço premium (100%)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="card-titulo">Ingredientes necessários</p>
+      <p class="card-sub">Convertidos automaticamente a partir da receita-base</p>
+      <table class="tabela-simples" id="tabela-ingredientes-prod"></table>
+    </div>
+
+    <div class="card">
+      <p class="card-titulo">Embalagens e sacolas necessárias</p>
+      <table class="tabela-simples" id="tabela-embalagens-prod"></table>
+    </div>
+
+    <div class="metricas">
+      <div class="metrica">
+        <div class="metrica-label">Custo total da produção</div>
+        <div class="metrica-valor" id="prod-custo">—</div>
+      </div>
+      <div class="metrica">
+        <div class="metrica-label">Faturamento estimado</div>
+        <div class="metrica-valor caramelo" id="prod-fat">—</div>
+      </div>
+      <div class="metrica">
+        <div class="metrica-label">Lucro estimado</div>
+        <div class="metrica-valor verde" id="prod-lucro">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAINEL 5 — VENDAS ============ -->
+  <section class="painel" id="painel-vendas">
+    <div class="painel-header">
+      <p class="painel-eyebrow">Etapa 5</p>
+      <h1 class="painel-titulo">Simulador de vendas</h1>
+      <p class="painel-desc">Informe quantos pudins você vendeu de cada tamanho e o preço praticado, para ver seu resultado real.</p>
+    </div>
+
+    <div class="card">
+      <div class="grid-row header grid-lucro">
+        <span>Tamanho</span>
+        <span>Qtd. vendida</span>
+        <span>Preço praticado (R$)</span>
+        <span style="text-align:right;">Receita</span>
+      </div>
+      <div class="grid-row grid-lucro">
+        <span class="rotulo">P (120 ml)</span>
+        <input type="number" id="lv-p" value="20" min="0" step="1">
+        <input type="number" id="lpv-p" value="6.00" min="0" step="0.01">
+        <span class="saida" id="lr-p">—</span>
+      </div>
+      <div class="grid-row grid-lucro">
+        <span class="rotulo">M (500 ml)</span>
+        <input type="number" id="lv-m" value="5" min="0" step="1">
+        <input type="number" id="lpv-m" value="18.00" min="0" step="0.01">
+        <span class="saida" id="lr-m">—</span>
+      </div>
+      <div class="grid-row grid-lucro">
+        <span class="rotulo">G (1.100 ml)</span>
+        <input type="number" id="lv-g" value="2" min="0" step="1">
+        <input type="number" id="lpv-g" value="35.00" min="0" step="0.01">
+        <span class="saida" id="lr-g">—</span>
+      </div>
+    </div>
+
+    <div class="metricas">
+      <div class="metrica">
+        <div class="metrica-label">Faturamento total</div>
+        <div class="metrica-valor" id="lucro-fat">—</div>
+      </div>
+      <div class="metrica">
+        <div class="metrica-label">Custo total</div>
+        <div class="metrica-valor" id="lucro-custo">—</div>
+      </div>
+      <div class="metrica">
+        <div class="metrica-label">Lucro bruto</div>
+        <div class="metrica-valor verde" id="lucro-bruto">—</div>
+      </div>
+      <div class="metrica">
+        <div class="metrica-label">Margem percentual</div>
+        <div class="metrica-valor caramelo" id="lucro-margem">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAINEL 6 — DASHBOARD ============ -->
+  <section class="painel" id="painel-dashboard">
+    <div class="painel-header">
+      <p class="painel-eyebrow">Visão geral</p>
+      <h1 class="painel-titulo">Dashboard</h1>
+      <p class="painel-desc">Resumo com base nos preços recomendados (margem de 60%) e na simulação de vendas da etapa 5.</p>
+    </div>
+
+    <div class="metricas">
+      <div class="metrica">
+        <div class="metrica-label">Produto mais lucrativo</div>
+        <div class="metrica-valor" id="dash-mais-lucrativo">—</div>
+      </div>
+      <div class="metrica">
+        <div class="metrica-label">Margem obtida nas vendas simuladas</div>
+        <div class="metrica-valor caramelo" id="dash-melhor-margem">—</div>
+      </div>
+      <div class="metrica">
+        <div class="metrica-label">Faturamento projetado</div>
+        <div class="metrica-valor" id="dash-faturamento">—</div>
+      </div>
+      <div class="metrica">
+        <div class="metrica-label">Lucro projetado</div>
+        <div class="metrica-valor verde" id="dash-lucro">—</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <p class="card-titulo">Ponto de equilíbrio</p>
+      <p class="card-sub">Considerando o preço recomendado e o mix de vendas informado na etapa 5</p>
+      <p style="font-size:14px; line-height:1.8;" id="dash-equilibrio">—</p>
+    </div>
+
+    <div class="card">
+      <p class="card-titulo">Ranking de rentabilidade</p>
+      <p class="card-sub">Tamanhos ordenados pelo lucro em reais por unidade, no preço recomendado (margem de 60% sobre o custo)</p>
+      <div id="ranking-list"></div>
+    </div>
+
+    <div class="divisor-orn">
+      <i style="font-style:normal;">&#10022;</i>
+    </div>
+
+    <p class="rodape" style="text-align:left; padding:0;">
+      Pudim <em>da</em> Kami · Feito artesanalmente, com carinho e qualidade profissional.
+    </p>
+  </section>
+
+</div>
+
+<footer class="rodape">
+  Pudim <em>da</em> Kami &mdash; Sistema de precificação artesanal
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
